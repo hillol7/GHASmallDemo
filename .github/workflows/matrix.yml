@@ -1,0 +1,24 @@
+name: matrix demo
+on: push
+jobs:
+  # Job 1: Generate the list
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.set-matrix.outputs.services }}
+    steps:
+      - id: set-matrix
+        run: |
+          # Must be a valid JSON array string
+          echo 'services=["auth", "billing", "notifications"]' >> "$GITHUB_OUTPUT"
+
+  # Job 2: Consume the list
+  deploy:
+    needs: setup
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.setup.outputs.services) }}
+    steps:
+      - name: Deploy ${{ matrix.service }}
+        run: echo "Deploying ${{ matrix.service }}..."
