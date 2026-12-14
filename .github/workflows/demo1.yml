@@ -4,6 +4,9 @@ on: push
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [10, 20]
     outputs:
       build_id: ${{ steps.build_step.outputs.build_id }}
     steps:
